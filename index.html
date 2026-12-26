@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Italiano da A0 a B2</title>
+<meta name="claude:search" content="An interactive Italian course in five levels, A0 to B2: grammar notes, frequent verbs, everyday sentences, idioms, self-checking gap-fill and word-order exercises, reading texts with questions, and a verb conjugation trainer. White and cobalt pages with majolica tiles and lemon yellow. Also: Italian workbook, language course, verb drill.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1640);--ink:light-dark(#101a3c,#eef1ff);--mute:light-dark(#4d5676,#b4bde2);--line:light-dark(#cdd5ee,#2f3f80);--soft:light-dark(#edf1ff,#142258);--blue:light-dark(#1a3fb5,#9db4ff);--slab:#1a3fb5;--lemon:#ffd92e;--ok:light-dark(#0b6b45,#7ee0b2);--no:light-dark(#b3261e,#ffa79f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bodoni Moda",Didot,"Times New Roman",serif;line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(26px,3.6vw,34px)}h3{font-size:22px}
+p{margin:.5em 0;max-width:68ch}a{color:var(--blue)}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.scroll{overflow-x:auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);background:var(--bg);border-radius:4px;font-weight:600}
+button:hover{border-color:var(--blue)}
+button.go{background:var(--slab);border-color:var(--slab);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.bar nav{display:flex;gap:4px;align-items:center}
+header.bar a{flex:none;padding:14px 12px;text-decoration:none;color:var(--ink);font-weight:600;border-bottom:3px solid transparent}
+header.bar a[aria-current]{border-color:var(--lemon);box-shadow:inset 0 -1px var(--ink)}
+.hero{background:var(--slab);color:#fff}
+.hero .wrap{padding-block:clamp(28px,4vw,52px)}
+.hero p{font-size:18px;color:#e4eaff}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.tiles a{color:#fff;text-decoration:none;display:block;background:var(--slab)}
+.tiles svg{display:block;width:100%;height:auto}
+.tiles b{font:700 clamp(26px,4vw,44px)/1 "Bodoni Moda",serif;display:block}
+.tiles div{padding:14px 12px 22px}.tiles span{font-size:14px;color:#e4eaff;display:block;margin-top:6px}
+.meter{height:8px;background:#ffffff40;border-radius:4px;margin-top:12px;overflow:hidden}.meter i{display:block;height:100%;background:var(--lemon)}
+.tiles a:hover b{text-decoration:underline;text-decoration-color:var(--lemon)}
+section.band{padding-block:clamp(28px,4vw,52px)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 40px}
+.tabs{display:flex;gap:8px;padding-block:16px;border-bottom:1px solid var(--line)}
+.tabs a{flex:none;padding:10px 14px;border-radius:4px;text-decoration:none;font-weight:600;color:var(--ink);background:var(--soft)}
+.tabs a[aria-current]{background:var(--lemon);color:#101a3c}
+.toc{columns:3 260px;gap:32px;padding:0;margin:20px 0 0;list-style:none}.toc li{break-inside:avoid;padding:4px 0}
+article{padding-block:32px;border-top:1px solid var(--line)}
+article>.src{color:var(--mute);font-size:14px;margin:6px 0 10px}
+.gram{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:8px 40px}
+table{border-collapse:collapse;margin:12px 0;font-size:15.5px}
+td,th{text-align:left;padding:7px 18px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--blue);font-weight:700}td:first-child{font-weight:600}
+ul{padding-left:20px;margin:.5em 0;max-width:72ch}li{margin:4px 0}
+.eg{margin:8px 0;max-width:72ch}.eg i{font-style:normal;font-weight:600}.eg span{color:var(--mute);margin-left:.5em}
+.warn{background:var(--lemon);color:#101a3c;padding:10px 14px;border-radius:4px;max-width:72ch;margin:12px 0}
+em{font-style:normal;font-weight:600;color:var(--blue)}.warn em{color:#12308f}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:4px 16px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.row.two{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}
+.row b{font-size:17px}.row small{font-size:15px;color:var(--mute);display:block}
+.say{min-height:40px;width:40px;padding:0;border-radius:50%;border-color:var(--line);display:grid;place-items:center}
+.say svg{width:18px}
+.hide .en{filter:none;color:transparent;background:var(--soft);border-radius:4px;cursor:pointer}.hide .en.on{color:inherit;background:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+.idiom{border-top:1px solid var(--line);padding:16px 0}.idiom b{font:700 21px/1.2 "Bodoni Moda",serif;display:block}.idiom p{margin:4px 0}
+.idiom .lit{color:var(--mute)}
+.ex{background:var(--soft);padding:clamp(18px,3vw,30px);border-radius:6px;margin:24px 0}
+.ex ol{padding-left:26px;margin:14px 0}.ex li{padding:8px 0}
+.ex input{height:44px;font-size:16px;padding:0 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);max-width:100%}
+.ex input.long{width:min(100%,560px);display:block;margin-top:6px}
+input.good{border-color:var(--ok);color:var(--ok);font-weight:600}input.bad{border-color:var(--no);color:var(--no)}
+.fb{display:block;font-size:15px;margin-top:4px}.fb.good{color:var(--ok)}.fb.bad{color:var(--no)}.fb .why{color:var(--mute);display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.opts button{font-weight:500;text-align:left}
+.opts .good{border-color:var(--ok);color:var(--ok);font-weight:700}.opts .bad{border-color:var(--no);color:var(--no);text-decoration:line-through}
+.built{min-height:48px;border-bottom:2px solid var(--blue);display:flex;flex-wrap:wrap;gap:6px;padding:4px 0;margin-top:6px}
+.score{font-weight:700}
+.accents{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:4}
+.accents .wrap{display:flex;gap:6px;padding-block:6px;align-items:center}.accents button{padding:0;flex:0 1 44px}
+.text{font-size:18px;line-height:1.7;max-width:66ch}.text p{max-width:none}
+.gloss{list-style:none;padding:0}.gloss li{padding:5px 0;border-bottom:1px solid var(--line)}
+.reading{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px 48px;margin-top:14px}
+select{font:inherit;height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);max-width:100%}
+.big{font:700 clamp(26px,4vw,38px)/1.2 "Bodoni Moda",serif}
+.conj{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:24px 36px}
+.conj dl{display:grid;grid-template-columns:64px 1fr;margin:8px 0;gap:3px 8px}.conj dt{color:var(--mute)}.conj dd{margin:0;font-weight:600}
+input.find{height:48px;width:min(100%,520px);padding:0 14px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);font-size:17px}
+footer{background:var(--slab);color:#e4eaff;font-size:15px}footer a{color:#fff}footer .wrap{padding-block:32px}
+@media(max-width:760px){.tiles{grid-template-columns:1fr}.tiles a{display:grid;grid-template-columns:96px 1fr}.tiles div{padding:10px 16px}.gram,.reading{grid-template-columns:minmax(0,1fr)}
+.row{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}.row:not(.two)>:last-child{grid-column:2/-1}td,th{padding-right:12px}table{font-size:14.5px}}
+</style>
+</head>
+<body>
+<header class="bar"><nav class="wrap scroll" id="nav" aria-label="Course"></nav></header>
+<main id="main"><div class="wrap"><h1 style="padding-block:40px">Italiano da A0 a B2</h1></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<script>const LEVELS=[];</script>
+<script src="a0.js"></script><script src="a1.js"></script><script src="a2.js"></script><script src="b1.js"></script><script src="b2.js"></script>
+<script src="conj.js"></script><script src="app.js"></script>
+</body></html>
