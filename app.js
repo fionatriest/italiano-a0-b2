@@ -57,12 +57,39 @@ function item(k,kind,raw){const [q,why]=split(raw),s=S[k];
 }
 const parts={};
 const li=(k,kind,raw)=>{parts[k]=[kind,raw];return `<li id="li-${k.replace(/\//g,'-')}">${item(k,kind,raw)}</li>`};
-const redraw=k=>{const [kind,raw]=parts[k];$('#li-'+k.replace(/\//g,'-')).innerHTML=item(k,kind,raw)};
+const redraw=k=>{const [kind,raw]=parts[k];$('#li-'+k.replace(/\//g,'-')).innerHTML=item(k,kind,raw)+(note[k]&&S[k]&&S[k][1]!==null?`<span class="fb why">${note[k]}</span>`:'')};
 const scoreOf=p=>{const ks=Object.keys(parts).filter(k=>k.startsWith(p+'/'));return `${ks.filter(k=>S[k]&&S[k][1]===1).length} of ${ks.length} right`};
 const setScore=p=>{const e=document.querySelector(`[data-score="${p}"]`);if(e)e.textContent=scoreOf(p)};
 const typed=k=>k==='gap'||k==='rw';
 const HOW={gap:'Type the missing words, then check. Pronouns and forms you need are in brackets.',mc:'Pick the right answer.',ord:'Tap the words in the right order. Tap a placed word to take it back.',rw:'Type the whole new sentence, then check.'};
 const accents=()=>`<div class="accents"><div class="wrap" aria-label="Accented letters">${[...'àèéìòù’È'].map(c=>`<button data-ac="${c}">${c}</button>`).join('')}</div></div>`;
+
+/* mistakes: {"a1/2/5":{n:times missed,r:right days,d:last right day}}; trainer ids are v/tense/verb/person */
+const MK=KEY+'-m',keepM=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
+let M=null;try{M=JSON.parse(localStorage.getItem(MK))}catch(e){}
+if(!M||typeof M!=='object'){M={};for(const k in S)if(!k.startsWith('m/')&&S[k][1]===0)M[k]={n:1,r:0,d:''};keepM()}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const WHO=(t,n)=>t==='imper'?['','tu','Lei','noi','voi','Loro'][n]:PERS[n];
+let seen=new Set(),note={};
+function look(id){const [a,b,c,d]=id.split('/');
+ if(a==='v'){const f=V[c]&&TENSES[b]&&conj(c)[b];if(!f||!f[d]||f[d]==='—')return null;
+  return {g:'v/'+b,t:'Verb trainer: '+TENSES[b],k:'gap',raw:`${c} (${V[c].en}), ${WHO(b,d)}: {${altForms({a:f[d]}).join('/')}}`,rule:'<a href="#verb-trainer">Open the verb trainer</a>',x:''}}
+ const L=LEVELS.find(l=>l.id===a);if(!L)return null;
+ if(b[0]==='r'){const r=L.read[b.slice(1)];if(!r||!r.q[c])return null;
+  return {g:a+'/'+b,t:`${L.name} reading: ${r.t}`,k:'mc',raw:r.q[c],rule:'',x:`<details><summary>Read the text again</summary><div class="text" lang="it">${r.x.split('\n').map(p=>`<p>${esc(p)}</p>`).join('')}</div></details>`}}
+ const e=L.ex[b];if(!e||!e.i[c])return null;
+ return {g:a+'/'+b,t:`${L.name}: ${e.t}`,k:e.k,raw:e.i[c],rule:`<a href="#${a}-g-${slug(e.g)}">Read the rule</a>`,x:''}}
+const open=()=>Object.keys(M).filter(id=>M[id].d!==today()&&look(id));
+const badge=()=>{const a=$('#nav a[href="#mistakes"]'),n=open().length;if(a)a.textContent='My mistakes'+(n?` (${n})`:'')};
+function grade(k,ok){const rev=k.startsWith('m/'),id=rev?k.slice(2):k,m=M[id];
+ if(!ok){M[id]={n:(m?m.n:0)+1,r:0,d:''};if(rev){seen.add(id);note[k]='It stays on your list.'}}
+ else if(rev){if(seen.has(id))note[k]='You had just seen the answer, so it stays on your list for a fresh try.';
+  else if(m&&m.d!==today()){m.r++;m.d=today();if(m.r>1){delete M[id];note[k]='Right on two different days, so it’s off your list.'}else note[k]='Get it right once more on another day and it’s off your list.'}}
+ keepM();badge()}
+function mistakes(){const G={};for(const id of open()){const q=look(id),g=G[q.g]=G[q.g]||{...q,ids:[],n:0};g.ids.push(id);g.n+=M[id].n}
+ const gs=Object.values(G).sort((a,b)=>b.n-a.n),n=gs.reduce((s,g)=>s+g.ids.length,0),later=Object.keys(M).filter(id=>M[id].d===today()&&look(id)).length;
+ const wait=later?`<p>${later} ${later===1?'question is':'questions are'} done for today. ${later===1?'It comes':'They come'} back tomorrow for a second try.</p>`:'';
+ return `<section class="hero"><div class="wrap"><h1>My mistakes</h1><p>${n?`${n} ${n===1?'question':'questions'} to redo. Get one right on two different days and it leaves the list.`:'Nothing to redo right now.'}</p></div></section><div class="wrap" style="padding-bottom:40px">${n?`<section style="padding-top:28px"><h2>Your weak spots</h2><p>Most missed first.</p>${wait}<div class="opts">${gs.map(g=>`<button data-jump="${g.g}">${g.t} (${g.ids.length})</button>`).join('')}</div></section>`:`<section style="padding-top:28px">${wait}<p>Wrong answers from the <a href="#a0-exercises">exercises</a>, reading questions and <a href="#verb-trainer">verb trainer</a> are added here automatically.</p></section>`}${gs.map(g=>`<div class="ex" id="mg-${g.g.replace('/','-')}"><h3>${g.t}</h3><p>${HOW[g.k]} ${g.rule}</p>${g.x}<ol>${g.ids.map(id=>li('m/'+id,g.k,look(id).raw)).join('')}</ol><div class="tools">${typed(g.k)?`<button class="go" data-check="m/${g.g}">Check answers</button>`:''}<button data-retry="m/${g.g}">Clear the wrong ones</button><span class="score" data-score="m/${g.g}" aria-live="polite">${scoreOf('m/'+g.g)}</span></div></div>`).join('')}</div>${n?accents():''}`}
 
 /* views */
 function home(){const T=LEVELS.reduce((n,L)=>n+total(L),0),D=LEVELS.reduce((n,L)=>n+done(L),0);
@@ -71,7 +98,7 @@ function home(){const T=LEVELS.reduce((n,L)=>n+total(L),0),D=LEVELS.reduce((n,L)
  <div class="cols" style="margin-top:28px"><div><h3>Check A0 to A2 quickly</h3><p>Start with the exercises. If a set goes wrong, follow its link back to the rule. Skip what you already know.</p></div>
  <div><h3>Take B1 and B2 slowly</h3><p>Read one grammar point, do its exercises, then read a text. The subjunctive starts in B1 and is finished in B2.</p></div>
  <div><h3>Drill verbs every day</h3><p>The <a href="#verb-trainer">verb trainer</a> has ${Object.keys(V).length} frequent verbs in ten tenses. Five minutes is enough.</p></div></div>
- <p style="margin-top:28px"><strong>${D} of ${T}</strong> exercise items right so far.</p></section>`}
+ <p style="margin-top:28px"><strong>${D} of ${T}</strong> exercise items right so far.${open().length?` <a href="#mistakes">Redo your mistakes (${open().length})</a>`:''}</p></section>`}
 
 function level(L,sec){const base='#'+L.id+'-';let h=`<section class="hero"><div class="wrap"><h1>${L.name}: ${L.title}</h1><p>${L.goal}</p></div></section><div class="wrap"><nav class="tabs scroll" aria-label="${L.name} sections">${Object.keys(SECT).map(s=>`<a href="${base+s}" ${s===sec?'aria-current="page"':''}>${SECT[s]}</a>`).join('')}</nav>`;
  if(sec==='grammar')h+=`<ul class="toc">${L.grammar.map(g=>`<li><a href="#${L.id}-g-${slug(g.t)}">${g.t}</a></li>`).join('')}</ul><div style="margin-top:28px">${L.grammar.map(g=>`<article class="gram" id="${L.id}-g-${slug(g.t)}"><div><h3>${g.t}</h3><p class="src">${g.s}</p></div><div>${body(g.b)}</div></article>`).join('')}</div>`;
@@ -79,7 +106,7 @@ function level(L,sec){const base='#'+L.id+'-';let h=`<section class="hero"><div 
  if(sec==='verbs')h+=hid+L.verbs.map(v=>{const [a,b,c,d]=v.split('|');return `<div class="row">${sayB(c)}<b>${esc(a)}</b><span class="en">${esc(b)}</span><div>${esc(c)}<small class="en">${esc(d)}</small></div></div>`}).join('')+`<p style="padding-block:20px"><a href="#verb-trainer">See the conjugations and practise them in the verb trainer</a></p>`;
  if(sec==='sentences')h+=hid+Object.entries(L.phrases).map(([g,ps])=>`<h2 style="margin:28px 0 10px">${g}</h2>`+ps.map(p=>{const [a,b]=p.split('|');return `<div class="row two">${sayB(a)}<b>${esc(a)}</b><span class="en">${esc(b)}</span></div>`}).join('')).join('')+'<br>';
  if(sec==='idioms')h+=`<div class="cols" style="margin-block:28px;row-gap:0">${L.idioms.map(p=>{const [a,b,c,d]=p.split('|');return `<div class="idiom"><b lang="it">${esc(a)}</b>${b?`<p class="lit">Literally: ${esc(b)}</p>`:''}<p><strong>${esc(c)}</strong></p><p lang="it">${esc(d)}</p></div>`}).join('')}</div>`;
- if(sec==='exercises')h+=L.ex.map((e,x)=>{const p=`${L.id}/${x}`;const items=e.i.map((r,i)=>li(`${p}/${i}`,e.k,r)).join('');return `<div class="ex" id="ex-${L.id}-${x}"><h3>${e.t}</h3><p>${HOW[e.k]} <a href="#${L.id}-g-${slug(e.g)}">Read the rule</a></p><ol>${items}</ol><div class="tools">${typed(e.k)?`<button class="go" data-check="${p}">Check answers</button>`:''}<button data-reset="${p}">Start again</button><span class="score" data-score="${p}" aria-live="polite">${scoreOf(p)}</span></div></div>`}).join('');
+ if(sec==='exercises')h+='<p style="margin-top:20px">Wrong answers are saved in <a href="#mistakes">My mistakes</a> so you can redo them later.</p>'+L.ex.map((e,x)=>{const p=`${L.id}/${x}`;const items=e.i.map((r,i)=>li(`${p}/${i}`,e.k,r)).join('');return `<div class="ex" id="ex-${L.id}-${x}"><h3>${e.t}</h3><p>${HOW[e.k]} <a href="#${L.id}-g-${slug(e.g)}">Read the rule</a></p><ol>${items}</ol><div class="tools">${typed(e.k)?`<button class="go" data-check="${p}">Check answers</button>`:''}<button data-reset="${p}">Start again</button><span class="score" data-score="${p}" aria-live="polite">${scoreOf(p)}</span></div></div>`}).join('');
  if(sec==='reading')h+=L.read.map((r,x)=>{const p=`${L.id}/r${x}`;return `<section class="band" style="border-bottom:1px solid var(--line)"><div class="tools" style="margin:0"><h2>${r.t}</h2>${canSay?`<button data-say="${esc(r.x)}">Listen</button><button data-stop>Stop</button>`:''}</div><div class="reading"><div class="text" lang="it">${r.x.split('\n').map(t=>`<p>${esc(t)}</p>`).join('')}</div><div><h3>Useful words</h3><ul class="gloss">${r.w.map(w=>{const [a,b]=w.split('|');return `<li><strong>${esc(a)}</strong> ${esc(b)}</li>`}).join('')}</ul></div></div><div class="ex"><h3>Did you understand?</h3><ol>${r.q.map((q,i)=>li(`${p}/${i}`,'mc',q)).join('')}</ol><div class="tools"><button data-reset="${p}">Start again</button><span class="score" data-score="${p}" aria-live="polite">${scoreOf(p)}</span></div></div></section>`}).join('');
  return h+'</div>'+(sec==='exercises'?accents():'')}
 
@@ -95,7 +122,7 @@ function trainer(){if(!D.q)ask();const c=conj(D.v);
 const drill=()=>{const q=D.q;return `<p class="big">${q.v} <span style="font:500 17px 'Instrument Sans',sans-serif">${V[q.v].en}</span></p><p>${TENSES[q.t]}, <strong>${q.t==='imper'?['','tu','Lei','noi','voi','Loro'][q.n]:PERS[q.n]}</strong></p><form id="df" class="tools"><input id="da" size="24" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="go">Check</button><button type="button" id="skip">Show the answer</button></form><div id="dr" aria-live="polite"></div><p class="score">${D.ok} of ${D.n} right this session</p>`};
 const table=c=>`<p><span class="big">${D.v}</span> ${V[D.v].en}. Gerund <strong>${c.ger}</strong>, participle <strong>${c.part}</strong>, auxiliary <strong>${c.aux}</strong>.</p><div class="conj">${Object.entries(TENSES).filter(([k])=>c[k]).map(([k,n])=>`<div><h3>${n}</h3><dl>${c[k].map((f,i)=>f==='—'?'':`<dt>${k==='imper'?['','tu','Lei','noi','voi','Loro'][i]:PERS[i]}</dt><dd>${f}</dd>`).join('')}</dl></div>`).join('')}</div>`;
 let wait=false;
-function judge(show){const q=D.q,v=$('#da').value,r=show?0:test(v,altForms(q));if(!show&&!norm(v))return;D.n++;if(r)D.ok++;wait=true;$('#da').disabled=true;$('#da').className=r?'good':'bad';$('#dr').innerHTML=fbk(r,r===1?'Right.':r?'Right, but mind the accent: '+q.a:'Answer: '+q.a)+'<button class="go" id="next" style="margin-top:10px">Next verb</button>';$('#df').querySelectorAll('button').forEach(b=>b.disabled=true);$('#drill .score').textContent=`${D.ok} of ${D.n} right this session`;$('#next').focus()}
+function judge(show){const q=D.q,v=$('#da').value,r=show?0:test(v,altForms(q));if(!show&&!norm(v))return;D.n++;if(r)D.ok++;else grade(['v',q.t,q.v,q.n].join('/'),0);wait=true;$('#da').disabled=true;$('#da').className=r?'good':'bad';$('#dr').innerHTML=fbk(r,r===1?'Right.':r?'Right, but mind the accent: '+q.a:'Answer: '+q.a)+'<button class="go" id="next" style="margin-top:10px">Next verb</button>';$('#df').querySelectorAll('button').forEach(b=>b.disabled=true);$('#drill .score').textContent=`${D.ok} of ${D.n} right this session`;$('#next').focus()}
 const nextQ=()=>{wait=false;ask();$('#drill').innerHTML=drill();$('#da').focus()};
 
 /* search */
@@ -104,14 +131,15 @@ const index=LEVELS.flatMap(L=>[...L.grammar.map(g=>({h:`#${L.id}-g-${slug(g.t)}`
 function results(q){const n=bare(q);if(n.length<2)return '<p>Type at least two letters, in Italian or English.</p>';const r=index.filter(i=>bare(i.x).includes(n)).sort((a,b)=>bare(b.a).includes(n)-bare(a.a).includes(n));return r.length?`<p>${r.length} found</p>`+r.slice(0,60).map(i=>`<p style="border-bottom:1px solid var(--line);padding-bottom:8px"><a href="${i.h}"><strong>${esc(i.a)}</strong></a> <span style="color:var(--mute)">${esc(i.b)}</span></p>`).join(''):`<p>Nothing found for “${esc(q)}”. Try a shorter word or the infinitive.</p>`}
 let sq='';
 
-function route(){if(canSay)speechSynthesis.cancel();for(const k in parts)delete parts[k];
+function route(){seen=new Set();note={};for(const k in S)if(k.startsWith('m/'))delete S[k];save();if(canSay)speechSynthesis.cancel();for(const k in parts)delete parts[k];
  const h=location.hash.slice(1),[id,sec,...rest]=h.split('-'),L=LEVELS.find(l=>l.id===id);let anchor=null,cur=L?L.id:'';
  if(L){const s=sec==='g'?'grammar':SECT[sec]?sec:'grammar';main.innerHTML=level(L,s);if(sec==='g')anchor=document.getElementById(h)}
+ else if(id==='mistakes'){cur='mistakes';main.innerHTML=mistakes()}
  else if(id==='verb'){cur='verb';main.innerHTML=trainer();wait=false}
  else if(id==='search'){cur='search';main.innerHTML=`<section class="band wrap" style="min-height:70vh"><h1>Search the course</h1><p><input class="find" id="find" type="search" placeholder="magari, congiuntivo, to forget" aria-label="Search the course" value="${esc(sq)}"></p><div id="res">${results(sq)}</div></section>`}
  else main.innerHTML=home();
- $('#nav').innerHTML=[['home','Home'],...LEVELS.map(l=>[l.id,l.name]),['verb-trainer','Verb trainer'],['search','Search']].map(([a,n])=>`<a href="#${a}" ${a.split('-')[0]===(cur||'home')?'aria-current="page"':''}>${n}</a>`).join('');
- if(anchor)anchor.scrollIntoView();else scrollTo(0,0)}
+ $('#nav').innerHTML=[['home','Home'],...LEVELS.map(l=>[l.id,l.name]),['mistakes','My mistakes'],['verb-trainer','Verb trainer'],['search','Search']].map(([a,n])=>`<a href="#${a}" ${a.split('-')[0]===(cur||'home')?'aria-current="page"':''}>${n}</a>`).join('');
+ badge();if(anchor)anchor.scrollIntoView();else scrollTo(0,0)}
 
 let last=null;
 document.addEventListener('focusin',e=>{if(e.target.matches('.ex input'))last=e.target.id});
@@ -126,12 +154,14 @@ document.addEventListener('click',e=>{const en=e.target.closest('.en');if(en&&en
  if(d.say)say(d.say);else if('stop' in d)speechSynthesis.cancel();
  else if('hide' in d){const on=main.classList.toggle('hide');b.textContent=on?'Show the English':'Hide the English';b.setAttribute('aria-pressed',on)}
  else if(d.ac){const i=last&&document.getElementById(last);if(i&&!i.disabled){i.focus();i.setRangeText(d.ac,i.selectionStart,i.selectionEnd,'end');i.dispatchEvent(new Event('input',{bubbles:true}))}}
- else if(d.check){for(const k in parts)if(k.startsWith(d.check+'/')){const [kind,raw]=parts[k],q=split(raw)[0],v=S[k]?S[k][0]:[];const alts=kind==='gap'?[...q.matchAll(/\{([^}]+)\}/g)].map(m=>m[1].split('/')):[q.split(' || ')[1].split(' / ')];if(!v.some(x=>x))continue;S[k]=[v,alts.every((a,i)=>test(v[i]||'',a))?1:0];redraw(k)}save();setScore(d.check)}
+ else if(d.check){for(const k in parts)if(k.startsWith(d.check+'/')){const [kind,raw]=parts[k],q=split(raw)[0],v=S[k]?S[k][0]:[];const alts=kind==='gap'?[...q.matchAll(/\{([^}]+)\}/g)].map(m=>m[1].split('/')):[q.split(' || ')[1].split(' / ')];if(!v.some(x=>x))continue;const fresh=S[k][1]===null;S[k]=[v,alts.every((a,i)=>test(v[i]||'',a))?1:0];if(fresh)grade(k,S[k][1]);redraw(k)}save();setScore(d.check)}
+ else if(d.jump)document.getElementById('mg-'+d.jump.replace('/','-')).scrollIntoView();
+ else if(d.retry){for(const k in parts)if(k.startsWith(d.retry+'/')&&S[k]&&S[k][1]===0){delete S[k];redraw(k)}save();setScore(d.retry)}
  else if(d.reset){for(const k in parts)if(k.startsWith(d.reset+'/')){delete S[k];redraw(k)}save();setScore(d.reset)}
- else if(d.mc){const c=split(parts[d.mc][1])[0].split(' || ').find(x=>x[0]==='*').slice(1);S[d.mc]=[d.v,d.v===c?1:0];redraw(d.mc);save();setScore(d.mc.replace(/\/\d+$/,''))}
- else if(d.put||d.un){const k=d.put||d.un,s=S[k]||[[],null],w=split(parts[k][1])[0].split(' = ')[0].split(' '),i=+d.i;s[0]=d.put?[...s[0],i]:s[0].filter(x=>x!==i);s[1]=s[0].length===w.length?(s[0].map(x=>w[x]).join(' ')===w.join(' ')?1:0):null;S[k]=s;redraw(k);save();setScore(k.replace(/\/\d+$/,''))}
+ else if(d.mc){const c=split(parts[d.mc][1])[0].split(' || ').find(x=>x[0]==='*').slice(1);S[d.mc]=[d.v,d.v===c?1:0];grade(d.mc,S[d.mc][1]);redraw(d.mc);save();setScore(d.mc.replace(/\/\d+$/,''))}
+ else if(d.put||d.un){const k=d.put||d.un,s=S[k]||[[],null],w=split(parts[k][1])[0].split(' = ')[0].split(' '),i=+d.i;s[0]=d.put?[...s[0],i]:s[0].filter(x=>x!==i);s[1]=s[0].length===w.length?(s[0].map(x=>w[x]).join(' ')===w.join(' ')?1:0):null;S[k]=s;if(s[1]!==null)grade(k,s[1]);redraw(k);save();setScore(k.replace(/\/\d+$/,''))}
  else if(b.id==='skip')judge(true);else if(b.id==='next')nextQ()});
 addEventListener('hashchange',()=>{main.classList.remove('hide');route()});
-$('#foot').innerHTML=`<p><strong>Sources.</strong> The grammar in A0 to A2 follows Stella Peyronel and Ian Higgins, <em style="color:inherit">Basic Italian: A Grammar and Workbook</em> (Routledge, 2006). “Workbook 12” under a title means unit 12 of that book. “Genoa” means the point comes from the <a href="https://unige.it/sites/unige.it/files/documents/sillabo_300920.pdf">University of Genoa syllabus, A1 to B2</a>. “Treccani” points were checked against its articles on <a href="https://www.treccani.it/enciclopedia/uso-del-prontuario-congiuntivo_(Enciclopedia-dell'Italiano)/">the subjunctive</a>, <a href="https://www.treccani.it/enciclopedia/concordanza-dei-tempi_(Enciclopedia-dell'Italiano)/">sequence of tenses</a>, <a href="https://www.treccani.it/enciclopedia/periodo-ipotetico_(La-grammatica-italiana)/">hypothesis</a>, <a href="https://www.treccani.it/enciclopedia/passato-remoto_(Enciclopedia-dell'Italiano)/">passato remoto</a> and <a href="https://www.treccani.it/enciclopedia/discorso-indiretto_(La-grammatica-italiana)/">reported speech</a>. “Extra” points go beyond all three. Most idioms were checked in the <a href="https://www.treccani.it/vocabolario/">Treccani dictionary</a>.</p><p>Exercises, example sentences and reading texts were written for this course. Your answers are saved in this browser only.</p>`;
+$('#foot').innerHTML=`<p><strong>Sources.</strong> The grammar in A0 to A2 follows Stella Peyronel and Ian Higgins, <em style="color:inherit">Basic Italian: A Grammar and Workbook</em> (Routledge, 2006). “Workbook 12” under a title means unit 12 of that book. “Genoa” means the point comes from the <a href="https://unige.it/sites/unige.it/files/documents/sillabo_300920.pdf">University of Genoa syllabus, A1 to B2</a>. “Treccani” points were checked against its articles on <a href="https://www.treccani.it/enciclopedia/uso-del-prontuario-congiuntivo_(Enciclopedia-dell'Italiano)/">the subjunctive</a>, <a href="https://www.treccani.it/enciclopedia/concordanza-dei-tempi_(Enciclopedia-dell'Italiano)/">sequence of tenses</a>, <a href="https://www.treccani.it/enciclopedia/periodo-ipotetico_(La-grammatica-italiana)/">hypothesis</a>, <a href="https://www.treccani.it/enciclopedia/passato-remoto_(Enciclopedia-dell'Italiano)/">passato remoto</a> and <a href="https://www.treccani.it/enciclopedia/discorso-indiretto_(La-grammatica-italiana)/">reported speech</a>. “Extra” points go beyond all three. Most idioms were checked in the <a href="https://www.treccani.it/vocabolario/">Treccani dictionary</a>.</p><p>Exercises, example sentences and reading texts were written for this course. Your answers and mistakes are saved in this browser only.</p>`;
 route();
 }
